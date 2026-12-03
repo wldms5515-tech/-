@@ -1,0 +1,96 @@
+<resources>
+    <string name="app_name">StockPulse</string>
+
+    <!-- Auth -->
+    <string name="auth_badge">실시간 미국·국내주식 · 소셜 포트폴리오</string>
+    <string name="auth_title">미국 프리·정규·애프터장 및 국내주식과\n친구들의 수익률을 한눈에</string>
+    <string name="auth_subtitle">미국 프리·정규·애프터마켓과 국내 코스피·코스닥 실시간 시세를 확인하고, 친구들과 포트폴리오 수익률을 함께 비교해 보세요.</string>
+    <string name="auth_google_sign_in">Google 계정으로 시작하기</string>
+    <string name="auth_signing_in">로그인 중...</string>
+    <string name="auth_feature_sessions">프리 · 정규 · 애프터 실시간 시세 및 세션별 차트</string>
+    <string name="auth_feature_friends">초대 코드로 친구와 포트폴리오·수익률 실시간 공유</string>
+    <string name="auth_feature_sync">클라우드 자동 동기화로 언제 어디서나 내 자산 확인</string>
+
+    <!-- Navigation -->
+    <string name="nav_market">실시간 시세</string>
+    <string name="nav_portfolio">내 포트폴리오</string>
+    <string name="nav_friends">친구 수익률</string>
+    <string name="nav_notices">공지</string>
+
+    <!-- Sessions -->
+    <string name="session_pre">프리마켓</string>
+    <string name="session_regular">정규장</string>
+    <string name="session_post">애프터마켓</string>
+    <string name="session_closed">장 마감</string>
+    <string name="session_all">전체 세션</string>
+    <string name="live_updating">실시간 동기화 중</string>
+    <string name="last_updated">업데이트</string>
+
+    <!-- Market Screen -->
+    <string name="market_search_hint">종목명 또는 티커 검색 (예: 삼성전자, SK하이닉스, NVDA, AAPL)</string>
+    <string name="market_add_watchlist">관심 종목 추가</string>
+    <string name="market_refresh">새로고침</string>
+    <string name="market_prev_close">전일 종가</string>
+    <string name="market_volume">거래량</string>
+    <string name="market_day_range">일중 범위</string>
+    <string name="market_empty">관심 종목을 추가해 실시간 프리·정규·애프터 시세를 확인하세요.</string>
+
+    <!-- Portfolio Screen -->
+    <string name="portfolio_total_value">총 평가금액</string>
+    <string name="portfolio_total_cost">총 매입금액</string>
+    <string name="portfolio_total_return">총 평가손익</string>
+    <string name="portfolio_return_rate">수익률</string>
+    <string name="portfolio_session_basis">현재 활성 세션 가격 반영</string>
+    <string name="portfolio_holdings_title">보유 종목</string>
+    <string name="portfolio_add_holding">종목 추가</string>
+    <string name="portfolio_edit_holding">종목 수정</string>
+    <string name="portfolio_delete_holding">삭제</string>
+    <string name="portfolio_empty_title">아직 등록된 보유 종목이 없어요</string>
+    <string name="portfolio_empty_desc">보유 중인 미국·국내 주식을 추가하면 실시간 시세와 환율로 수익률이 자동 계산되고 친구와 공유할 수 있어요.</string>
+    <string name="portfolio_share_toggle">친구에게 포트폴리오 공개</string>
+
+    <!-- Holding Dialog -->
+    <string name="holding_symbol_label">종목 검색 또는 티커 (예: 삼성전자, NVDA)</string>
+    <string name="holding_shares_label">보유 수량 (주)</string>
+    <string name="holding_avg_price_label">평균 매입단가</string>
+    <string name="holding_save">저장</string>
+    <string name="holding_cancel">취소</string>
+
+    <!-- Friends Screen -->
+    <string name="friends_leaderboard_title">친구 수익률 리더보드</string>
+    <string name="friends_my_code">내 초대 코드</string>
+    <string name="friends_copy_code">복사</string>
+    <string name="friends_code_copied">초대 코드가 복사되었어요</string>
+    <string name="friends_add_button">친구 추가</string>
+    <string name="friends_add_title">친구 초대 코드 입력</string>
+    <string name="friends_add_hint">6~8자리 초대 코드 (예: SP7K2M)</string>
+    <string name="friends_empty_title">아직 연결된 친구가 없어요</string>
+    <string name="friends_empty_desc">내 초대 코드를 친구에게 공유하거나 친구의 초대 코드를 입력해 실시간 포트폴리오와 수익률을 함께 확인해 보세요.</string>
+    <string name="friends_view_portfolio">포트폴리오 보기</string>
+    <string name="friends_remove">친구 삭제</string>
+    <string name="friends_private_notice">비공개 설정된 포트폴리오입니다</string>
+
+    <!-- Notices & Admin -->
+    <string name="notices_title">공지사항</string>
+    <string name="notices_subtitle">운영자 공지 및 주요 시장·업데이트 안내</string>
+    <string name="notices_admin_badge">관리자</string>
+    <string name="notices_compose_header">관리자 공지 작성</string>
+    <string name="notices_title_label">공지 제목 (최대 100자)</string>
+    <string name="notices_content_label">공지 내용을 입력해 주세요 (최대 2,000자)</string>
+    <string name="notices_pin_label">상단 고정 (시세 화면 배너 노출)</string>
+    <string name="notices_publish_button">공지 등록</string>
+    <string name="notices_edit_title">공지사항 수정</string>
+    <string name="notices_delete_title">공지사항 삭제</string>
+    <string name="notices_delete_confirm">이 공지사항을 삭제할까요? 모든 사용자 화면에서 즉시 사라집니다.</string>
+    <string name="notices_empty_title">아직 등록된 공지사항이 없어요</string>
+    <string name="notices_empty_desc_user">새로운 운영 공지나 주요 시황 안내가 올라오면 이곳에 표시됩니다.</string>
+    <string name="notices_empty_desc_admin">위 관리자 공지 작성 칸에서 첫 공지를 등록하면 모든 사용자에게 실시간으로 노출됩니다.</string>
+    <string name="notices_banner_admin_cta">관리자 공지 작성 칸 열기</string>
+
+    <!-- Common -->
+    <string name="sign_out">로그아웃</string>
+    <string name="retry">다시 시도</string>
+    <string name="close">닫기</string>
+    <string name="color_mode_kr">한(빨강↑)</string>
+    <string name="color_mode_us">미(초록↑)</string>
+</resources>

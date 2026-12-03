@@ -1,0 +1,6 @@
+{
+  "name": "StockPulse",
+  "description": "프리마켓, 정규장, 애프터마켓 실시간 주식 시세 및 친구와 함께하는 포트폴리오 수익률 공유 앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

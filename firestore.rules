@@ -1,0 +1,307 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVE HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'wldms5515@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShareCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 12 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 50 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             isValidShareCode(data.shareCode) &&
+             data.portfolioPublic is bool &&
+             data.watchlist is list &&
+             data.watchlist.size() <= 30 &&
+             (data.watchlist.size() == 0 || (data.watchlist[0] is string && data.watchlist[0].size() >= 1 && data.watchlist[0].size() <= 12));
+    }
+
+    function isValidHolding(data) {
+      return data.symbol is string &&
+             data.symbol.size() >= 1 &&
+             data.symbol.size() <= 12 &&
+             data.symbol.matches('^[A-Z0-9.\\-\\^]+$') &&
+             data.companyName is string &&
+             data.companyName.size() >= 1 &&
+             data.companyName.size() <= 80 &&
+             data.shares is number &&
+             data.shares > 0 &&
+             data.shares <= 100000000 &&
+             data.avgCost is number &&
+             data.avgCost > 0 &&
+             data.avgCost <= 100000000;
+    }
+
+    function isValidFriendLink(data) {
+      return isValidShareCode(data.shareCode) &&
+             isValidId(data.friendOwnerId) &&
+             data.nickname is string &&
+             data.nickname.size() >= 1 &&
+             data.nickname.size() <= 50;
+    }
+
+    function isValidSharedPortfolio(data) {
+      return data.ownerId is string &&
+             data.ownerId == request.auth.uid &&
+             isValidShareCode(data.shareCode) &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 50 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.portfolioPublic is bool &&
+             data.holdingSymbols is list &&
+             data.holdingSymbols.size() <= 30 &&
+             (data.holdingSymbols.size() == 0 || (data.holdingSymbols[0] is string && data.holdingSymbols[0].size() >= 1 && data.holdingSymbols[0].size() <= 12)) &&
+             data.holdingNames is list &&
+             data.holdingNames.size() == data.holdingSymbols.size() &&
+             (data.holdingNames.size() == 0 || (data.holdingNames[0] is string && data.holdingNames[0].size() >= 1 && data.holdingNames[0].size() <= 80)) &&
+             data.holdingShares is list &&
+             data.holdingShares.size() == data.holdingSymbols.size() &&
+             (data.holdingShares.size() == 0 || (data.holdingShares[0] is number && data.holdingShares[0] > 0 && data.holdingShares[0] <= 100000000)) &&
+             data.holdingAvgCosts is list &&
+             data.holdingAvgCosts.size() == data.holdingSymbols.size() &&
+             (data.holdingAvgCosts.size() == 0 || (data.holdingAvgCosts[0] is number && data.holdingAvgCosts[0] > 0 && data.holdingAvgCosts[0] <= 100000000)) &&
+             data.lastTotalValue is number &&
+             data.lastTotalValue >= 0 &&
+             data.lastTotalValue <= 100000000000000 &&
+             data.lastTotalCost is number &&
+             data.lastTotalCost >= 0 &&
+             data.lastTotalCost <= 100000000000000 &&
+             data.lastReturnPercent is number &&
+             data.lastReturnPercent >= -100 &&
+             data.lastReturnPercent <= 100000;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 100 &&
+             data.content is string &&
+             data.content.size() >= 1 &&
+             data.content.size() <= 2000 &&
+             data.category is string &&
+             data.category in ['NOTICE', 'MARKET', 'UPDATE', 'EVENT'] &&
+             data.pinned is bool &&
+             data.published is bool &&
+             isValidId(data.authorId) &&
+             data.authorName is string &&
+             data.authorName.size() >= 1 &&
+             data.authorName.size() <= 50;
+    }
+
+    // --- USERS COLLECTION ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'shareCode', 'portfolioPublic', 'watchlist', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'photoUrl', 'shareCode', 'portfolioPublic', 'watchlist', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().shareCode == existing().shareCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'portfolioPublic', 'watchlist', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && isOwner(userId);
+
+      // --- HOLDINGS SUBCOLLECTION ---
+      match /holdings/{holdingId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(holdingId) && isOwner(userId);
+        allow list: if isSignedIn() && isValidId(userId) && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(holdingId) &&
+                         isOwner(userId) &&
+                         isValidHolding(incoming()) &&
+                         incoming().keys().hasAll(['symbol', 'companyName', 'shares', 'avgCost', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['symbol', 'companyName', 'shares', 'avgCost', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt);
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(holdingId) &&
+                         isOwner(userId) &&
+                         isValidHolding(incoming()) &&
+                         incoming().symbol == existing().symbol &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['companyName', 'shares', 'avgCost', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(holdingId) && isOwner(userId);
+      }
+
+      // --- FRIEND LINKS SUBCOLLECTION ---
+      match /friendLinks/{shareCode} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidShareCode(shareCode) && isOwner(userId);
+        allow list: if isSignedIn() && isValidId(userId) && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidShareCode(shareCode) &&
+                         isOwner(userId) &&
+                         isValidFriendLink(incoming()) &&
+                         incoming().shareCode == shareCode &&
+                         incoming().keys().hasAll(['shareCode', 'friendOwnerId', 'nickname', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['shareCode', 'friendOwnerId', 'nickname', 'createdAt', 'updatedAt']) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         exists(/databases/$(database)/documents/sharedPortfolios/$(shareCode));
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidShareCode(shareCode) &&
+                         isOwner(userId) &&
+                         isValidFriendLink(incoming()) &&
+                         incoming().shareCode == existing().shareCode &&
+                         incoming().friendOwnerId == existing().friendOwnerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestamp(incoming().updatedAt) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidShareCode(shareCode) && isOwner(userId);
+      }
+    }
+
+    // --- SHARED PORTFOLIOS (INVITE-CODE GATED, NO LISTING, NO PII) ---
+    match /sharedPortfolios/{shareCode} {
+      allow get: if isSignedIn() &&
+                    isValidShareCode(shareCode) &&
+                    (resource == null || existing().ownerId == request.auth.uid || existing().portfolioPublic == true);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidShareCode(shareCode) &&
+                       isValidSharedPortfolio(incoming()) &&
+                       incoming().shareCode == shareCode &&
+                       incoming().keys().hasAll([
+                         'ownerId', 'shareCode', 'displayName', 'portfolioPublic',
+                         'holdingSymbols', 'holdingNames', 'holdingShares', 'holdingAvgCosts',
+                         'lastTotalValue', 'lastTotalCost', 'lastReturnPercent',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerId', 'shareCode', 'displayName', 'photoUrl', 'portfolioPublic',
+                         'holdingSymbols', 'holdingNames', 'holdingShares', 'holdingAvgCosts',
+                         'lastTotalValue', 'lastTotalCost', 'lastReturnPercent',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt);
+
+      allow update: if isSignedIn() &&
+                       isValidShareCode(shareCode) &&
+                       isValidSharedPortfolio(incoming()) &&
+                       existing().ownerId == request.auth.uid &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().shareCode == existing().shareCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'photoUrl', 'portfolioPublic',
+                         'holdingSymbols', 'holdingNames', 'holdingShares', 'holdingAvgCosts',
+                         'lastTotalValue', 'lastTotalCost', 'lastReturnPercent',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidShareCode(shareCode) && existing().ownerId == request.auth.uid;
+    }
+
+    // --- ADMINS LOOKUP TABLE (NO CLIENT WRITES, NO LISTING) ---
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // --- ANNOUNCEMENTS COLLECTION (PUBLISHED READ FOR SIGNED-IN USERS, ADMIN-ONLY WRITES) ---
+    match /announcements/{announcementId} {
+      allow get: if isSignedIn() &&
+                    isValidId(announcementId) &&
+                    (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && existing().published == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(announcementId) &&
+                       isValidAnnouncement(incoming()) &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'title', 'content', 'category', 'pinned', 'published',
+                         'authorId', 'authorName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'content', 'category', 'pinned', 'published',
+                         'authorId', 'authorName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isAdmin();
+
+      allow update: if isSignedIn() &&
+                       isValidId(announcementId) &&
+                       isValidAnnouncement(incoming()) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'content', 'category', 'pinned', 'published', 'updatedAt'
+                       ]) &&
+                       isAdmin();
+
+      allow delete: if isSignedIn() && isValidId(announcementId) && isAdmin();
+    }
+  }
+}

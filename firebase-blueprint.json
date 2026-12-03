@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's private profile, watchlist, and sharing settings",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown to friends (1 to 50 chars)"
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL (up to 500 chars)"
+        },
+        "shareCode": {
+          "type": "string",
+          "description": "Unique uppercase alphanumeric invite code (6 to 12 chars)"
+        },
+        "portfolioPublic": {
+          "type": "boolean",
+          "description": "Whether friends with the invite code can view this user's portfolio"
+        },
+        "watchlist": {
+          "type": "array",
+          "description": "Bounded list of up to 30 stock ticker symbols tracked in real-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "shareCode",
+        "portfolioPublic",
+        "watchlist",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioHolding": {
+      "title": "PortfolioHolding",
+      "description": "A stock position owned by the user",
+      "type": "object",
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "description": "Uppercase stock ticker symbol (1 to 12 chars)"
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Company display name (1 to 80 chars)"
+        },
+        "shares": {
+          "type": "number",
+          "description": "Quantity of shares held (> 0)"
+        },
+        "avgCost": {
+          "type": "number",
+          "description": "Average purchase price in USD (> 0)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "symbol",
+        "companyName",
+        "shares",
+        "avgCost",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendLink": {
+      "title": "FriendLink",
+      "description": "Reference to a friend's shared portfolio by invite code",
+      "type": "object",
+      "properties": {
+        "shareCode": {
+          "type": "string",
+          "description": "Friend's invite code matching document ID"
+        },
+        "friendOwnerId": {
+          "type": "string",
+          "description": "Friend's Firebase Auth UID"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Friend display name (1 to 50 chars)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "shareCode",
+        "friendOwnerId",
+        "nickname",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedPortfolio": {
+      "title": "SharedPortfolio",
+      "description": "PII-free portfolio snapshot keyed by invite shareCode for real-time friend comparison",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "shareCode": {
+          "type": "string",
+          "description": "Invite share code matching document ID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name (1 to 50 chars)"
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional avatar URL (up to 500 chars)"
+        },
+        "portfolioPublic": {
+          "type": "boolean",
+          "description": "Controls whether friends with the share code can read this document"
+        },
+        "holdingSymbols": {
+          "type": "array",
+          "description": "Parallel array of ticker symbols (up to 30)"
+        },
+        "holdingNames": {
+          "type": "array",
+          "description": "Parallel array of company names (up to 30)"
+        },
+        "holdingShares": {
+          "type": "array",
+          "description": "Parallel array of share quantities (up to 30)"
+        },
+        "holdingAvgCosts": {
+          "type": "array",
+          "description": "Parallel array of average cost basis values (up to 30)"
+        },
+        "lastTotalValue": {
+          "type": "number",
+          "description": "Latest calculated total market value in USD"
+        },
+        "lastTotalCost": {
+          "type": "number",
+          "description": "Latest calculated total cost basis in USD"
+        },
+        "lastReturnPercent": {
+          "type": "number",
+          "description": "Latest calculated return percentage"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "ownerId",
+        "shareCode",
+        "displayName",
+        "portfolioPublic",
+        "holdingSymbols",
+        "holdingNames",
+        "holdingShares",
+        "holdingAvgCosts",
+        "lastTotalValue",
+        "lastTotalCost",
+        "lastReturnPercent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Admin-authored announcement displayed to all authenticated StockPulse users",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Announcement headline (1 to 100 chars)"
+        },
+        "content": {
+          "type": "string",
+          "description": "Announcement body text (1 to 2000 chars)"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["NOTICE", "MARKET", "UPDATE", "EVENT"],
+          "description": "Announcement category badge"
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the announcement is pinned to the top of the board and Market banner"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Controls whether signed-in users can read the announcement"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Admin Firebase Auth UID who created the announcement"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Admin display name shown on the notice card (1 to 50 chars)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "title",
+        "content",
+        "category",
+        "pinned",
+        "published",
+        "authorId",
+        "authorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed admin membership marker document keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrative role identifier"
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile, watchlist, and sharing preference"
+    },
+    "/users/{userId}/holdings/{holdingId}": {
+      "schema": { "$ref": "#/entities/PortfolioHolding" },
+      "description": "Owner-only stock portfolio holdings subcollection"
+    },
+    "/users/{userId}/friendLinks/{shareCode}": {
+      "schema": { "$ref": "#/entities/FriendLink" },
+      "description": "Owner-only list of connected friend share codes"
+    },
+    "/sharedPortfolios/{shareCode}": {
+      "schema": { "$ref": "#/entities/SharedPortfolio" },
+      "description": "Invite-code-gated PII-free portfolio card for live friend comparison (no list access)"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Published announcements readable by signed-in users; create, update, and delete restricted to verified admins"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only admin membership lookup table; client writes strictly denied"
+    }
+  }
+}
